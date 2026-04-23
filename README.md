@@ -1,5 +1,3 @@
-cd ~/pulse-malawi
-cat > README.md << 'EOF'
 # 🫀 Pulse Malawi - Remote Patient Monitoring Platform
 
 ![Pulse Malawi](https://img.shields.io/badge/Pulse-Malawi-ff4757)
