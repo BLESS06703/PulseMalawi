@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ patient.full_name }} • Pulse Malawi</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        :root {
+            --prussian-blue: #003153;
+            --light-highlight: #003e69;
+            --dark-shadow: #00243d;
+            --heart-red: #ff4757;
+            --success-green: #4ade80;
+            --warning-yellow: #fbbf24;
+            --danger-red: #ef4444;
+            --text-pure-white: #ffffff;
+            --text-subtle-gray: #8899a6;
+            --accent-cyan: #00e5ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--prussian-blue);
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: inherit;
+            border-radius: 30px;
+            box-shadow: 8px 8px 16px var(--dark-shadow), -8px -8px 16px var(--light-highlight);
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 12px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-highlight);
+        }
+        
+        .patient-info h2 {
+            color: var(--text-pure-white);
+            font-size: 18px;
+        }
+        
+        .patient-info p {
+            color: var(--text-subtle-gray);
+            font-size: 12px;
+        }
+        
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .vital-card {
+            background: inherit;
+            padding: 20px 10px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            text-align: center;
+        }
+        
+        .vital-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .vital-icon.heart { color: var(--heart-red); }
+        .vital-icon.oxygen { color: var(--accent-cyan); }
+        .vital-icon.temp { color: var(--warning-yellow); }
+        
+        .vital-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-pure-white);
+        }
+        
+        .vital-label {
+            font-size: 11px;
+            color: var(--text-subtle-gray);
+            margin-top: 4px;
+        }
+        
+        .chart-card {
+            background: inherit;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 20px;
+        }
+        
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-subtle-gray);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+        }
+        
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .legend-dot.hr { background: var(--heart-red); }
+        .legend-dot.spo2 { background: var(--accent-cyan); }
+        .legend-dot.temp { background: var(--warning-yellow); }
+        
+        .zoom-hint {
+            color: var(--accent-cyan);
+            font-size: 11px;
+            margin-top: 8px;
+            text-align: center;
+        }
+        
+        .zoom-hint i {
+            margin-right: 5px;
+        }
+        
+        .alerts-section {
+            background: inherit;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 20px;
+        }
+        
+        .alert-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .alert-critical {
+            border-left: 3px solid var(--heart-red);
+        }
+        
+        .alert-warning {
+            border-left: 3px solid var(--warning-yellow);
+        }
+        
+        .alert-title {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .alert-message {
+            color: var(--text-subtle-gray);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        
+        .alert-time {
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .alert-btn {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 8px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+            cursor: pointer;
+            box-shadow: 2px 2px 4px var(--dark-shadow), -2px -2px 4px var(--light-highlight);
+        }
+        
+        .alert-btn.resolve {
+            color: var(--success-green);
+        }
+        
+        .alert-btn.delete {
+            color: var(--heart-red);
+        }
+        
+        /* Note styles - Fixed bouncing */
+        .note-content {
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: pre-wrap !important;
+            max-width: 100% !important;
+        }
+        
+        /* ApexCharts Theme Overrides */
+        .apexcharts-tooltip {
+            background: var(--prussian-blue) !important;
+            border: 1px solid var(--accent-cyan) !important;
+            box-shadow: 4px 4px 8px var(--dark-shadow) !important;
+        }
+        
+        .apexcharts-tooltip-title {
+            background: var(--light-highlight) !important;
+            color: var(--text-pure-white) !important;
+        }
+        
+        .apexcharts-tooltip-text {
+            color: var(--text-subtle-gray) !important;
+        }
+        
+        .apexcharts-zoom-icon,
+        .apexcharts-zoomin-icon,
+        .apexcharts-zoomout-icon,
+        .apexcharts-reset-icon,
+        .apexcharts-pan-icon {
+            fill: var(--text-subtle-gray) !important;
+        }
+        
+        .apexcharts-zoom-icon:hover,
+        .apexcharts-zoomin-icon:hover,
+        .apexcharts-zoomout-icon:hover,
+        .apexcharts-reset-icon:hover,
+        .apexcharts-pan-icon:hover {
+            fill: var(--accent-cyan) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="patient-info">
+                <h2>{{ patient.full_name }}</h2>
+                <p>{{ patient.age }} years • {{ patient.village or 'N/A' }}</p>
+            </div>
+        </div>
+        
+        <!-- Live Vitals -->
+        <div class="vitals-grid" id="vitalsGrid">
+            <div class="vital-card">
+                <div class="vital-icon heart"><i class="fas fa-heart"></i></div>
+                <div class="vital-value" id="heartRate">--</div>
+                <div class="vital-label">Heart Rate (BPM)</div>
+            </div>
+            <div class="vital-card">
+                <div class="vital-icon oxygen"><i class="fas fa-lungs"></i></div>
+                <div class="vital-value" id="bloodOxygen">--</div>
+                <div class="vital-label">SpO2 (%)</div>
+            </div>
+            <div class="vital-card">
+                <div class="vital-icon temp"><i class="fas fa-thermometer-half"></i></div>
+                <div class="vital-value" id="temperature">--</div>
+                <div class="vital-label">Temp (°C)</div>
+            </div>
+        </div>
+        
+        <!-- ApexCharts - Zoomable with Danger Zones -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <span><i class="fas fa-chart-line"></i> 24-Hour Trend (Zoom Enabled)</span>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot hr"></span>
+                        <span>HR</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot spo2"></span>
+                        <span>SpO2</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot temp"></span>
+                        <span>Temp</span>
+                    </div>
+                </div>
+            </div>
+            <div id="vitalsChart"></div>
+            <div class="zoom-hint">
+                <i class="fas fa-mouse-pointer"></i> Drag to zoom • Pinch on mobile • Double-click to reset
+            </div>
+        </div>
+        
+        <!-- Doctor Notes Section -->
+        <div class="alerts-section" style="margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                <h4 style="color: var(--text-pure-white);">
+                    <i class="fas fa-notes-medical" style="color: var(--accent-cyan);"></i> Clinical Notes
+                </h4>
+                <button class="add-btn" onclick="showAddNoteModal()" style="padding: 6px 12px; font-size: 14px; background: inherit; border: none; color: var(--success-green); cursor: pointer; border-radius: 12px; box-shadow: 4px 4px 8px var(--dark-shadow);">
+                    <i class="fas fa-plus"></i> Add Note
+                </button>
+            </div>
+            <div id="notesList">
+                <p style="color: var(--text-subtle-gray); text-align: center; font-size: 12px;">Loading notes...</p>
+            </div>
+        </div>
+        
+        <!-- Add/Edit Note Modal -->
+        <div id="addNoteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,20,30,0.95); z-index: 1000; align-items: center; justify-content: center;">
+            <div style="background: var(--prussian-blue); padding: 25px; border-radius: 30px; max-width: 380px; width: 90%;">
+                <h3 style="color: var(--text-pure-white); margin-bottom: 20px;" id="noteModalTitle">
+                    <i class="fas fa-notes-medical"></i> Add Clinical Note
+                </h3>
+                
+                <input type="hidden" id="editingNoteId" value="">
+                
+                <select id="noteType" style="width: 100%; padding: 14px; margin-bottom: 15px; border: none; border-radius: 16px; background: inherit; color: var(--text-pure-white); box-shadow: inset 4px 4px 8px var(--dark-shadow);">
+                    <option value="general">General Note</option>
+                    <option value="diagnosis">Diagnosis</option>
+                    <option value="treatment">Treatment Plan</option>
+                    <option value="followup">Follow-up</option>
+                </select>
+                
+                <textarea id="noteContent" placeholder="Enter clinical notes..." rows="5" style="width: 100%; padding: 14px; border: none; border-radius: 16px; background: inherit; color: var(--text-pure-white); box-shadow: inset 4px 4px 8px var(--dark-shadow); resize: vertical;"></textarea>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button onclick="hideAddNoteModal()" style="flex: 1; padding: 14px; border: none; border-radius: 14px; background: inherit; color: var(--text-subtle-gray); box-shadow: 4px 4px 8px var(--dark-shadow);">Cancel</button>
+                    <button onclick="saveNote()" style="flex: 1; padding: 14px; border: none; border-radius: 14px; background: inherit; color: var(--success-green); box-shadow: 4px 4px 8px var(--dark-shadow);" id="saveNoteBtn">Save Note</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alerts -->
+        <div class="alerts-section">
+            <h4 style="color: var(--text-pure-white); margin-bottom: 15px;">
+                <i class="fas fa-bell" style="color: var(--warning-yellow);"></i> Recent Alerts
+            </h4>
+            <div id="alertsList">
+                {% for alert in alerts %}
+                <div class="alert-item alert-{{ alert.alert_type }}" data-alert-id="{{ alert.id }}">
+                    <div class="alert-title">{{ alert.title }}</div>
+                    <div class="alert-message">{{ alert.message }}</div>
+                    <div class="alert-time">
+                        <i class="far fa-clock"></i> {{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                    <div class="alert-actions">
+                        {% if not alert.is_resolved %}
+                        <button class="alert-btn resolve" onclick="resolveAlert({{ alert.id }})">
+                            <i class="fas fa-check"></i> Resolve
+                        </button>
+                        {% else %}
+                        <button class="alert-btn delete" onclick="deleteAlert({{ alert.id }})">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let vitalsChart;
+        const patientId = {{ patient.id }};
+        
+        // Patient thresholds from backend
+        const thresholds = {
+            hr: { min: {{ patient.min_heart_rate }}, max: {{ patient.max_heart_rate }} },
+            spo2: { min: {{ patient.min_oxygen }} },
+            temp: { max: {{ patient.max_temperature }} }
+        };
+        
+        function initChart() {
+            const options = {
+                chart: {
+                    type: 'line',
+                    height: 280,
+                    zoom: {
+                        enabled: true,
+                        type: 'x',
+                        autoScaleYaxis: true
+                    },
+                    toolbar: {
+                        show: true,
+                        tools: {
+                            download: true,
+                            selection: true,
+                            zoom: true,
+                            zoomin: true,
+                            zoomout: true,
+                            pan: true,
+                            reset: true
+                        }
+                    },
+                    background: 'transparent',
+                    foreColor: '#8899a6',
+                    events: {
+                        mounted: function() {
+                            this.addYAxisAnnotation({
+                                y: thresholds.spo2.min,
+                                y2: 0,
+                                borderColor: '#ff4757',
+                                fillColor: 'rgba(255, 71, 87, 0.08)',
+                                label: {
+                                    text: '⚠️ CRITICAL SpO2',
+                                    style: {
+                                        color: '#fff',
+                                        background: '#ff4757',
+                                        fontSize: '9px',
+                                        fontWeight: 'bold'
+                                    }
+                                }
+                            });
+                        }
+                    }
+                },
+                series: [
+                    { name: 'Heart Rate', type: 'line', data: [], color: '#ff4757' },
+                    { name: 'SpO2', type: 'line', data: [], color: '#00e5ff' },
+                    { name: 'Temperature', type: 'line', data: [], color: '#fbbf24' }
+                ],
+                stroke: { curve: 'smooth', width: [2, 2, 2] },
+                markers: { size: 0, hover: { size: 5 } },
+                grid: { borderColor: 'rgba(255, 255, 255, 0.05)', strokeDashArray: 4, xaxis: { lines: { show: false } } },
+                xaxis: { categories: [], labels: { style: { colors: '#8899a6', fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+                yaxis: [
+                    { title: { text: 'Heart Rate (BPM)', style: { color: '#ff4757', fontSize: '10px' } }, labels: { style: { colors: '#8899a6', fontSize: '10px' } }, min: 0, max: 150 },
+                    { opposite: true, title: { text: 'SpO2 (%)', style: { color: '#00e5ff', fontSize: '10px' } }, labels: { style: { colors: '#8899a6', fontSize: '10px' } }, min: 70, max: 100 },
+                    { opposite: true, title: { text: 'Temp (°C)', style: { color: '#fbbf24', fontSize: '10px' } }, labels: { style: { colors: '#8899a6', fontSize: '10px' } }, min: 35, max: 41 }
+                ],
+                annotations: {
+                    yaxis: [
+                        { y: thresholds.hr.max, borderColor: '#ff4757', borderWidth: 2, strokeDashArray: 0, label: { text: '⚠️ DANGER ZONE (HR Max)', position: 'left', style: { color: '#fff', background: '#ff4757', fontSize: '9px', fontWeight: 'bold' } } },
+                        { y: thresholds.hr.min, borderColor: '#ff4757', borderWidth: 1, strokeDashArray: 5, label: { text: 'HR Min', style: { color: '#fff', background: '#ff4757', fontSize: '9px' } } },
+                        { y: thresholds.spo2.min, borderColor: '#00e5ff', borderWidth: 1, strokeDashArray: 5, label: { text: 'SpO2 Min', style: { color: '#fff', background: '#00e5ff', fontSize: '9px' } } },
+                        { y: thresholds.temp.max, borderColor: '#fbbf24', borderWidth: 2, strokeDashArray: 0, label: { text: '🌡️ FEVER THRESHOLD', position: 'left', style: { color: '#000', background: '#fbbf24', fontSize: '9px', fontWeight: 'bold' } } }
+                    ]
+                },
+                tooltip: { shared: true, intersect: false, theme: 'dark', x: { format: 'HH:mm' } },
+                legend: { show: false },
+                noData: { text: 'Loading vital signs...', style: { color: '#8899a6', fontSize: '14px' } }
+            };
+            
+            vitalsChart = new ApexCharts(document.querySelector("#vitalsChart"), options);
+            vitalsChart.render();
+        }
+        
+        async function loadVitals() {
+            try {
+                const response = await fetch(`/api/patient/${patientId}/vitals/range?days=1`);
+                const vitals = await response.json();
+                
+                if (vitals.length > 0) {
+                    const latest = vitals[vitals.length - 1];
+                    document.getElementById('heartRate').textContent = latest.heart_rate || '--';
+                    document.getElementById('bloodOxygen').textContent = latest.blood_oxygen || '--';
+                    document.getElementById('temperature').textContent = latest.temperature || '--';
+                    
+                    const categories = vitals.map(v => new Date(v.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                    const hrData = vitals.map(v => v.heart_rate);
+                    const spo2Data = vitals.map(v => v.blood_oxygen);
+                    const tempData = vitals.map(v => v.temperature);
+                    
+                    vitalsChart.updateOptions({ xaxis: { categories: categories } });
+                    vitalsChart.updateSeries([
+                        { name: 'Heart Rate', data: hrData },
+                        { name: 'SpO2', data: spo2Data },
+                        { name: 'Temperature', data: tempData }
+                    ]);
+                }
+            } catch (err) {
+                console.error('Failed to load vitals:', err);
+            }
+        }
+        
+        // ============================================
+        // DOCTOR NOTES FUNCTIONS (With Edit/Delete)
+        // ============================================
+        
+        function showAddNoteModal() {
+            document.getElementById('noteModalTitle').innerHTML = '<i class="fas fa-notes-medical"></i> Add Clinical Note';
+            document.getElementById('editingNoteId').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteType').value = 'general';
+            document.getElementById('saveNoteBtn').innerHTML = 'Save Note';
+            document.getElementById('addNoteModal').style.display = 'flex';
+        }
+        
+        function showEditNoteModal(noteId, currentNote, currentType) {
+            document.getElementById('noteModalTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Clinical Note';
+            document.getElementById('editingNoteId').value = noteId;
+            document.getElementById('noteContent').value = currentNote;
+            document.getElementById('noteType').value = currentType;
+            document.getElementById('saveNoteBtn').innerHTML = 'Update Note';
+            document.getElementById('addNoteModal').style.display = 'flex';
+        }
+        
+        function hideAddNoteModal() {
+            document.getElementById('addNoteModal').style.display = 'none';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('editingNoteId').value = '';
+        }
+        
+        async function saveNote() {
+            const note = document.getElementById('noteContent').value.trim();
+            const noteType = document.getElementById('noteType').value;
+            const editingId = document.getElementById('editingNoteId').value;
+            
+            if (!note) {
+                alert('Please enter a note');
+                return;
+            }
+            
+            const btn = document.getElementById('saveNoteBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+            
+            try {
+                const url = editingId ? `/api/notes/${editingId}` : `/api/patient/${patientId}/notes`;
+                const method = editingId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note, note_type: noteType })
+                });
+                
+                if (response.ok) {
+                    hideAddNoteModal();
+                    loadNotes();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Error saving note');
+                }
+            } catch (err) {
+                alert('Connection error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+        
+        async function deleteNote(noteId) {
+            if (!confirm('Permanently delete this clinical note?')) return;
+            
+            try {
+                const response = await fetch(`/api/notes/${noteId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadNotes();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Error deleting note');
+                }
+            } catch (err) {
+                alert('Connection error');
+            }
+        }
+        
+        async function loadNotes() {
+            try {
+                const response = await fetch(`/api/patient/${patientId}/notes`);
+                const notes = await response.json();
+                const container = document.getElementById('notesList');
+                
+                if (notes.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-subtle-gray); text-align: center; font-size: 12px;">No clinical notes yet</p>';
+                    return;
+                }
+                
+                container.innerHTML = notes.map(n => `
+                    <div style="padding: 14px; margin-bottom: 10px; border-radius: 12px; background: rgba(0, 229, 255, 0.05); position: relative;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="color: var(--accent-cyan); font-size: 11px; text-transform: uppercase; font-weight: 600;">${n.note_type}</span>
+                            <div style="display: flex; gap: 8px;">
+                                <button onclick="showEditNoteModal(${n.id}, '${escapeJs(n.note)}', '${n.note_type}')" 
+                                        style="background: none; border: none; color: var(--accent-cyan); cursor: pointer; font-size: 12px;" 
+                                        title="Edit Note">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteNote(${n.id})" 
+                                        style="background: none; border: none; color: var(--heart-red); cursor: pointer; font-size: 12px;" 
+                                        title="Delete Note">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="note-content" style="color: var(--text-pure-white); font-size: 13px; margin-bottom: 8px; word-wrap: break-word; overflow-wrap: break-word; white-space: pre-wrap; max-width: 100%;">${escapeHtml(n.note)}</p>
+                        <div style="display: flex; justify-content: space-between; color: var(--text-subtle-gray); font-size: 10px;">
+                            <span><i class="fas fa-user"></i> ${escapeHtml(n.created_by || 'Unknown')}</span>
+                            <span><i class="far fa-clock"></i> ${new Date(n.created_at).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load notes:', err);
+                document.getElementById('notesList').innerHTML = '<p style="color: var(--danger-red); text-align: center; font-size: 12px;">Failed to load notes</p>';
+            }
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function escapeJs(text) {
+            if (!text) return '';
+            return text.replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n');
+        }
+        
+        // Alert functions
+        async function resolveAlert(alertId) {
+            try {
+                const response = await fetch(`/api/alerts/${alertId}/resolve`, { method: 'POST' });
+                if (response.ok) window.location.reload();
+            } catch (err) {
+                alert('Error resolving alert');
+            }
+        }
+        
+        async function deleteAlert(alertId) {
+            if (!confirm('Permanently delete this alert?')) return;
+            try {
+                const response = await fetch(`/api/alerts/${alertId}/delete`, { method: 'DELETE' });
+                if (response.ok) window.location.reload();
+            } catch (err) {
+                alert('Error deleting alert');
+            }
+        }
+        
+        // Initialize
+        initChart();
+        loadVitals();
+        loadNotes();
+        setInterval(() => { loadVitals(); loadNotes(); }, 30000);
+        
+        // Make functions global
+        window.resolveAlert = resolveAlert;
+        window.deleteAlert = deleteAlert;
+        window.showAddNoteModal = showAddNoteModal;
+        window.showEditNoteModal = showEditNoteModal;
+        window.hideAddNoteModal = hideAddNoteModal;
+        window.saveNote = saveNote;
+        window.deleteNote = deleteNote;
+        window.loadNotes = loadNotes;
+    </script>
+</body>
+</html>

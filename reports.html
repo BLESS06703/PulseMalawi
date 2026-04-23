@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reports • Pulse Malawi</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        .reports-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card {
+            background: inherit;
+            padding: 20px 15px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            text-align: center;
+        }
+        
+        .summary-icon {
+            font-size: 28px;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+        
+        .summary-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-pure-white);
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: var(--text-subtle-gray);
+            margin-top: 4px;
+        }
+        
+        .patient-selector {
+            background: inherit;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 20px;
+        }
+        
+        .selector-label {
+            color: var(--text-subtle-gray);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .patient-select {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: inherit;
+            color: var(--text-pure-white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 15px;
+            box-shadow: 3px 3px 6px var(--dark-shadow), -3px -3px 6px var(--light-highlight);
+            outline: none;
+        }
+        
+        .export-section {
+            background: inherit;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 20px;
+        }
+        
+        .export-title {
+            color: var(--text-pure-white);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .export-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: inherit;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-highlight);
+        }
+        
+        .export-btn.csv {
+            color: var(--success-green);
+        }
+        
+        .export-btn:active {
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+        }
+        
+        .stats-preview {
+            background: inherit;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 80px;
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stats-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stats-label {
+            color: var(--text-subtle-gray);
+            font-size: 13px;
+        }
+        
+        .stats-value {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .vital-range {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+        
+        .range-item {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .range-label {
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+        }
+        
+        .range-value {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="reports-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <button class="back-btn" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 style="color: var(--text-pure-white); font-size: 18px;">
+                <i class="fas fa-chart-bar" style="color: var(--accent-cyan);"></i> Reports & Export
+            </h2>
+            <div style="width: 40px;"></div>
+        </div>
+        
+        <!-- Summary Cards -->
+        <div class="summary-cards" id="summaryCards">
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-users"></i></div>
+                <div class="summary-value" id="totalPatients">--</div>
+                <div class="summary-label">Total Patients</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-heartbeat"></i></div>
+                <div class="summary-value" id="totalReadings">--</div>
+                <div class="summary-label">Total Readings</div>
+            </div>
+        </div>
+        
+        <!-- Patient Selector -->
+        <div class="patient-selector">
+            <div class="selector-label">
+                <i class="fas fa-user"></i> Select Patient for Report
+            </div>
+            <select id="patientSelect" class="patient-select" onchange="loadPatientStats(this.value)">
+                <option value="">Select a patient </option>
+            </select>
+        </div>
+        
+        <!-- Stats Preview -->
+        <div class="stats-preview" id="statsPreview">
+            <div class="export-title">
+                <i class="fas fa-chart-line"></i> Vital Statistics (24 Hours)
+            </div>
+            <div id="statsContent">
+                <p style="color: var(--text-subtle-gray); text-align: center;">Select a patient to view statistics</p>
+            </div>
+        </div>
+        
+        <!-- Export Options -->
+        <div class="export-section">
+            <div class="export-title">
+                <i class="fas fa-download"></i> Export Data
+            </div>
+            <div class="export-options">
+                <button class="export-btn csv" onclick="exportSelectedPatient()">
+                    <i class="fas fa-file-csv"></i> Export Selected Patient (CSV)
+                </button>
+                <button class="export-btn" onclick="exportAllPatients()">
+                    <i class="fas fa-file-archive"></i> Export All Patients Data
+                </button>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/alerts" class="nav-item">
+                <i class="fas fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+            <a href="/devices" class="nav-item">
+                <i class="fas fa-bluetooth"></i>
+                <span>Devices</span>
+            </a>
+            <a href="/reports" class="nav-item active">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+        
+        <div style="height: 80px;"></div>
+    </div>
+    
+    <script>
+        let patients = [];
+        let currentStats = null;
+        
+        document.addEventListener('DOMContentLoaded', loadPatients);
+        
+        async function loadPatients() {
+            try {
+                const response = await fetch('/api/patients');
+                patients = await response.json();
+                
+                // Update total patients
+                document.getElementById('totalPatients').textContent = patients.length;
+                
+                // Populate select
+                const select = document.getElementById('patientSelect');
+                select.innerHTML = '<option value="">-- Select a patient --</option>';
+                
+                patients.forEach(patient => {
+                    const option = document.createElement('option');
+                    option.value = patient.id;
+                    option.textContent = patient.full_name;
+                    select.appendChild(option);
+                });
+                
+                // Load total readings count
+                loadTotalReadings();
+            } catch (err) {
+                console.error('Failed to load patients:', err);
+            }
+        }
+        
+        async function loadTotalReadings() {
+            let total = 0;
+            for (const patient of patients) {
+                try {
+                    const response = await fetch(`/api/patient/${patient.id}/vitals?limit=1`);
+                    const vitals = await response.json();
+                    // This just checks if there's data - actual count would need a dedicated endpoint
+                } catch (err) {}
+            }
+            // For demo - show active monitoring count
+            const activePatients = patients.filter(p => p.is_active).length;
+            document.getElementById('totalReadings').textContent = activePatients;
+        }
+        
+        async function loadPatientStats(patientId) {
+            if (!patientId) {
+                document.getElementById('statsContent').innerHTML = 
+                    '<p style="color: var(--text-subtle-gray); text-align: center;">Select a patient to view statistics</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/patient/${patientId}/stats`);
+                const stats = await response.json();
+                currentStats = stats;
+                
+                const patient = patients.find(p => p.id === parseInt(patientId));
+                
+                let html = `
+                    <div class="stats-row">
+                        <span class="stats-label">Patient</span>
+                        <span class="stats-value">${patient?.full_name || 'Unknown'}</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Total Readings (24h)</span>
+                        <span class="stats-value">${stats.total_readings || 0}</span>
+                    </div>
+                `;
+                
+                // Heart Rate
+                if (stats.heart_rate?.avg) {
+                    html += `
+                        <div class="stats-row">
+                            <span class="stats-label">Heart Rate (BPM)</span>
+                            <span class="stats-value">Avg: ${stats.heart_rate.avg}</span>
+                        </div>
+                        <div class="vital-range">
+                            <div class="range-item">
+                                <div class="range-label">Min</div>
+                                <div class="range-value">${stats.heart_rate.min}</div>
+                            </div>
+                            <div class="range-item">
+                                <div class="range-label">Max</div>
+                                <div class="range-value">${stats.heart_rate.max}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Oxygen
+                if (stats.blood_oxygen?.avg) {
+                    html += `
+                        <div class="stats-row" style="margin-top: 15px;">
+                            <span class="stats-label">SpO2 (%)</span>
+                            <span class="stats-value">Avg: ${stats.blood_oxygen.avg}</span>
+                        </div>
+                        <div class="vital-range">
+                            <div class="range-item">
+                                <div class="range-label">Min</div>
+                                <div class="range-value">${stats.blood_oxygen.min}</div>
+                            </div>
+                            <div class="range-item">
+                                <div class="range-label">Max</div>
+                                <div class="range-value">${stats.blood_oxygen.max}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Temperature
+                if (stats.temperature?.avg) {
+                    html += `
+                        <div class="stats-row" style="margin-top: 15px;">
+                            <span class="stats-label">Temperature (°C)</span>
+                            <span class="stats-value">Avg: ${stats.temperature.avg}</span>
+                        </div>
+                        <div class="vital-range">
+                            <div class="range-item">
+                                <div class="range-label">Min</div>
+                                <div class="range-value">${stats.temperature.min}</div>
+                            </div>
+                            <div class="range-item">
+                                <div class="range-label">Max</div>
+                                <div class="range-value">${stats.temperature.max}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('statsContent').innerHTML = html;
+            } catch (err) {
+                console.error('Failed to load stats:', err);
+                document.getElementById('statsContent').innerHTML = 
+                    '<p style="color: var(--danger-red); text-align: center;">Failed to load statistics</p>';
+            }
+        }
+        
+        function exportSelectedPatient() {
+            const patientId = document.getElementById('patientSelect').value;
+            if (!patientId) {
+                alert('Please select a patient first');
+                return;
+            }
+            window.location.href = `/api/patient/${patientId}/export`;
+        }
+        
+        async function exportAllPatients() {
+            // This would require a backend endpoint to merge all patient data
+            // For now, export each patient individually
+            for (const patient of patients) {
+                if (patient.is_active) {
+                    window.open(`/api/patient/${patient.id}/export`, '_blank');
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+            alert('Exporting all active patients...');
+        }
+    </script>
+</body>
+</html>

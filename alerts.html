@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts • Pulse Malawi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        :root {
+            --prussian-blue: #003153;
+            --heart-red: #ff4757;
+            --success-green: #4ade80;
+            --warning-yellow: #fbbf24;
+            --text-pure-white: #ffffff;
+            --text-subtle-gray: #8899a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--prussian-blue);
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: inherit;
+            border-radius: 30px;
+            box-shadow: 8px 8px 16px #00243d, -8px -8px 16px #003e69;
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 12px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px #00243d, -4px -4px 8px #003e69;
+        }
+        
+        h2 {
+            color: var(--text-pure-white);
+            font-size: 18px;
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .filter-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px #00243d, -4px -4px 8px #003e69;
+        }
+        
+        .filter-tab.active {
+            color: var(--heart-red);
+            box-shadow: inset 4px 4px 8px #00243d, inset -4px -4px 8px #003e69;
+        }
+        
+        .delete-all-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 14px;
+            background: inherit;
+            color: var(--danger-red);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px #00243d, -4px -4px 8px #003e69;
+            white-space: nowrap;
+        }
+        
+        .delete-all-btn:active {
+            box-shadow: inset 4px 4px 8px #00243d, inset -4px -4px 8px #003e69;
+        }
+        
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 80px;
+        }
+        
+        .alert-card {
+            background: inherit;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 4px 4px 8px #00243d, inset -4px -4px 8px #003e69;
+            position: relative;
+        }
+        
+        .alert-critical {
+            border-left: 4px solid var(--heart-red);
+        }
+        
+        .alert-warning {
+            border-left: 4px solid var(--warning-yellow);
+        }
+        
+        .alert-resolved {
+            opacity: 0.7;
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .alert-patient {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .alert-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .alert-badge.critical {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--heart-red);
+        }
+        
+        .alert-badge.warning {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning-yellow);
+        }
+        
+        .alert-badge.resolved {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success-green);
+        }
+        
+        .alert-message {
+            color: var(--text-subtle-gray);
+            font-size: 12px;
+            margin-bottom: 8px;
+            padding-right: 80px;
+        }
+        
+        .alert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .alert-time {
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+        
+        .action-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 10px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 3px 3px 6px #00243d, -3px -3px 6px #003e69;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-icon.resolve {
+            color: var(--success-green);
+        }
+        
+        .action-icon.delete {
+            color: var(--heart-red);
+        }
+        
+        .action-icon:active {
+            box-shadow: inset 3px 3px 6px #00243d, inset -3px -3px 6px #003e69;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-subtle-gray);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 448px;
+            background: inherit;
+            padding: 12px 20px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 8px 8px 16px #00243d, -8px -8px 16px #003e69;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+            text-decoration: none;
+        }
+        
+        .nav-item.active {
+            color: var(--heart-red);
+        }
+        
+        .nav-item i {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2><i class="fas fa-bell" style="color: var(--warning-yellow);"></i> All Alerts</h2>
+        </div>
+        
+        <!-- Filter Tabs + Delete All -->
+        <div class="action-bar">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterAlerts('all')">
+                    <i class="fas fa-list"></i> All
+                </button>
+                <button class="filter-tab" onclick="filterAlerts('active')">
+                    <i class="fas fa-exclamation-circle"></i> Active
+                </button>
+                <button class="filter-tab" onclick="filterAlerts('resolved')">
+                    <i class="fas fa-check-circle"></i> Resolved
+                </button>
+            </div>
+            <button class="delete-all-btn" onclick="deleteAllResolved()">
+                <i class="fas fa-trash-alt"></i> Clear Resolved
+            </button>
+        </div>
+        
+        <!-- Alerts List -->
+        <div class="alerts-list" id="alertsList">
+            {% if alerts %}
+                {% for alert in alerts %}
+                <div class="alert-card alert-{{ alert.alert_type }} {% if alert.is_resolved %}alert-resolved{% endif %}" 
+                     data-type="{{ alert.alert_type }}" 
+                     data-resolved="{{ alert.is_resolved }}"
+                     data-alert-id="{{ alert.id }}">
+                    <div class="alert-header">
+                        <span class="alert-patient">
+                            <i class="fas fa-user"></i> {{ alert.patient.full_name }}
+                        </span>
+                        <span class="alert-badge {{ alert.alert_type }}">
+                            {{ alert.alert_type.upper() }}
+                        </span>
+                    </div>
+                    <div class="alert-message">{{ alert.message }}</div>
+                    <div class="alert-footer">
+                        <span class="alert-time">
+                            <i class="far fa-clock"></i> {{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        {% if not alert.is_resolved %}
+                        <button class="action-icon resolve" onclick="resolveAlert({{ alert.id }})" title="Mark Resolved">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        {% else %}
+                        <button class="action-icon delete" onclick="deleteAlert({{ alert.id }})" title="Delete Permanently">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <h3>No Alerts</h3>
+                    <p>All clear! No alerts to display.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/alerts" class="nav-item active">
+                <i class="fas fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+            <a href="/devices" class="nav-item">
+                <i class="fas fa-bluetooth"></i>
+                <span>Devices</span>
+            </a>
+            <a href="/reports" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+        
+        <div style="height: 80px;"></div>
+    </div>
+    
+    <script>
+        // Filter alerts
+        function filterAlerts(type) {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const cards = document.querySelectorAll('.alert-card');
+            cards.forEach(card => {
+                const isResolved = card.dataset.resolved === 'True';
+                
+                if (type === 'all') {
+                    card.style.display = 'block';
+                } else if (type === 'active') {
+                    card.style.display = isResolved ? 'none' : 'block';
+                } else if (type === 'resolved') {
+                    card.style.display = isResolved ? 'block' : 'none';
+                }
+            });
+        }
+        
+        // Resolve alert
+        async function resolveAlert(alertId) {
+            try {
+                const response = await fetch(`/api/alerts/${alertId}/resolve`, { 
+                    method: 'POST' 
+                });
+                
+                if (response.ok) {
+                    // Reload to show updated state
+                    window.location.reload();
+                } else {
+                    alert('Error resolving alert');
+                }
+            } catch (err) {
+                alert('Connection error');
+            }
+        }
+        
+        // Delete single alert (only resolved ones)
+        async function deleteAlert(alertId) {
+            if (!confirm('Permanently delete this alert?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/alerts/${alertId}/delete`, { 
+                    method: 'DELETE' 
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Remove from DOM
+                    const card = document.querySelector(`[data-alert-id="${alertId}"]`);
+                    if (card) {
+                        card.remove();
+                    }
+                    showToast('✅ Alert deleted', 'success');
+                    
+                    // Reload if no alerts left
+                    if (document.querySelectorAll('.alert-card').length === 0) {
+                        window.location.reload();
+                    }
+                } else {
+                    alert(result.error || 'Error deleting alert');
+                }
+            } catch (err) {
+                alert('Connection error');
+            }
+        }
+        
+        // Delete all resolved alerts
+        async function deleteAllResolved() {
+            if (!confirm('Permanently delete ALL resolved alerts? This cannot be undone!')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/alerts/delete-all-resolved', { 
+                    method: 'DELETE' 
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast(`✅ Deleted ${result.deleted_count} alerts`, 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    alert(result.error || 'Error deleting alerts');
+                }
+            } catch (err) {
+                alert('Connection error');
+            }
+        }
+        
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--success-green)' : 'var(--danger-red)'};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 30px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+        
+        // Make functions global
+        window.filterAlerts = filterAlerts;
+        window.resolveAlert = resolveAlert;
+        window.deleteAlert = deleteAlert;
+        window.deleteAllResolved = deleteAllResolved;
+    </script>
+</body>
+</html>

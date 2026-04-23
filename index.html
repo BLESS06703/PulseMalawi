@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pulse Malawi • Remote Patient Monitoring</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --prussian-blue: #003153;
+            --light-highlight: #003e69;
+            --dark-shadow: #00243d;
+            --heart-red: #ff4757;
+            --success-green: #4ade80;
+            --text-pure-white: #ffffff;
+            --text-subtle-gray: #8899a6;
+            --accent-cyan: #00e5ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: var(--prussian-blue);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+            padding: 16px;
+        }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .neu-card {
+            background: inherit;
+            padding: 35px 25px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 12px 12px 24px var(--dark-shadow), -12px -12px 24px var(--light-highlight);
+        }
+        
+        .logo {
+            margin-bottom: 20px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: var(--heart-red);
+            filter: drop-shadow(3px 3px 6px var(--dark-shadow));
+        }
+        
+        h1 {
+            color: var(--text-pure-white);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: var(--text-subtle-gray);
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+        
+        .toggle-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 14px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-highlight);
+        }
+        
+        .toggle-btn.active {
+            color: var(--heart-red);
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+        }
+        
+        .input-wrapper {
+            position: relative;
+            margin: 16px 0;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-subtle-gray);
+            font-size: 16px;
+        }
+        
+        .neu-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: none;
+            border-radius: 16px;
+            background: inherit;
+            color: var(--text-pure-white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            box-shadow: inset 5px 5px 10px var(--dark-shadow), inset -5px -5px 10px var(--light-highlight);
+            outline: none;
+        }
+        
+        .neu-input::placeholder {
+            color: var(--text-subtle-gray);
+            opacity: 0.6;
+        }
+        
+        .neu-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: inherit;
+            color: var(--heart-red);
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 6px 6px 12px var(--dark-shadow), -6px -6px 12px var(--light-highlight);
+        }
+        
+        .neu-button:active {
+            box-shadow: inset 6px 6px 12px var(--dark-shadow), inset -6px -6px 12px var(--light-highlight);
+        }
+        
+        .footer-text {
+            margin-top: 20px;
+            color: var(--text-subtle-gray);
+            font-size: 11px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .error-message {
+            color: var(--heart-red);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="neu-card">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1>Pulse Malawi</h1>
+            <div class="subtitle">
+                <i class="fas fa-map-marker-alt"></i> Remote Patient Monitoring
+            </div>
+            
+            <div class="toggle-container">
+                <button id="loginTab" class="toggle-btn active">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button id="signupTab" class="toggle-btn">
+                    <i class="fas fa-hospital"></i> Register
+                </button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <div class="input-wrapper">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="loginUsername" placeholder="Username" class="neu-input" value="pulse_clinic">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" class="neu-input" value="pulse123">
+                </div>
+                <div class="error-message" id="loginError"></div>
+                <button onclick="attemptLogin()" class="neu-button">
+                    <i class="fas fa-heart"></i> Access Dashboard
+                </button>
+            </div>
+            
+            <!-- Signup Form -->
+            <div id="signupForm" class="hidden">
+                <div class="input-wrapper">
+                    <i class="fas fa-hospital input-icon"></i>
+                    <input type="text" id="signupClinicName" placeholder="Clinic Name" class="neu-input">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="signupUsername" placeholder="Username" class="neu-input">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-phone input-icon"></i>
+                    <input type="tel" id="signupPhone" placeholder="Phone (for alerts)" class="neu-input">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-map-pin input-icon"></i>
+                    <input type="text" id="signupDistrict" placeholder="District" class="neu-input">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="signupPassword" placeholder="Password" class="neu-input">
+                </div>
+                <div class="error-message" id="signupError"></div>
+                <button onclick="attemptSignup()" class="neu-button">
+                    <i class="fas fa-check"></i> Register Clinic
+                </button>
+            </div>
+            
+            <p class="footer-text">
+                <i class="fas fa-heart" style="color: var(--heart-red);"></i> 
+                Saving lives in Malawi 🇲🇼
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        const loginTab = document.getElementById('loginTab');
+        const signupTab = document.getElementById('signupTab');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('active');
+            signupTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        });
+        
+        signupTab.addEventListener('click', () => {
+            signupTab.classList.add('active');
+            loginTab.classList.remove('active');
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+        
+        async function attemptLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorEl.textContent = 'Please fill all fields';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    window.location.href = '/dashboard';
+                } else {
+                    errorEl.textContent = '❌ ' + result.message;
+                }
+            } catch (err) {
+                errorEl.textContent = '❌ Connection error';
+            }
+        }
+        
+        async function attemptSignup() {
+            const clinic_name = document.getElementById('signupClinicName').value;
+            const username = document.getElementById('signupUsername').value;
+            const phone = document.getElementById('signupPhone').value;
+            const district = document.getElementById('signupDistrict').value;
+            const password = document.getElementById('signupPassword').value;
+            const errorEl = document.getElementById('signupError');
+            
+            if (!clinic_name || !username || !password) {
+                errorEl.textContent = 'Please fill required fields';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/signup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({clinic_name, username, phone, district, password})
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    window.location.href = '/dashboard';
+                } else {
+                    errorEl.textContent = '❌ ' + result.message;
+                }
+            } catch (err) {
+                errorEl.textContent = '❌ Connection error';
+            }
+        }
+        
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (!loginForm.classList.contains('hidden')) {
+                    attemptLogin();
+                } else {
+                    attemptSignup();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

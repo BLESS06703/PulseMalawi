@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Devices • Pulse Malawi</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <style>
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .device-card {
+            background: inherit;
+            padding: 18px;
+            border-radius: 24px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+        }
+        
+        .device-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+        
+        .device-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 4px 4px 8px var(--dark-shadow), -4px -4px 8px var(--light-highlight);
+        }
+        
+        .device-icon i {
+            font-size: 24px;
+            color: var(--accent-cyan);
+        }
+        
+        .device-info {
+            flex: 1;
+        }
+        
+        .device-name {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .device-mac {
+            color: var(--text-subtle-gray);
+            font-size: 11px;
+            font-family: monospace;
+        }
+        
+        .device-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .device-status.active {
+            background: rgba(74, 222, 128, 0.15);
+            color: var(--success-green);
+        }
+        
+        .device-status.inactive {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-red);
+        }
+        
+        .device-details {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 12px;
+        }
+        
+        .device-stat {
+            text-align: center;
+        }
+        
+        .device-stat i {
+            color: var(--accent-cyan);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .device-stat .value {
+            color: var(--text-pure-white);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .device-stat .label {
+            color: var(--text-subtle-gray);
+            font-size: 10px;
+        }
+        
+        .device-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .device-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            background: inherit;
+            color: var(--text-subtle-gray);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 3px 3px 6px var(--dark-shadow), -3px -3px 6px var(--light-highlight);
+        }
+        
+        .device-btn:active {
+            box-shadow: inset 3px 3px 6px var(--dark-shadow), inset -3px -3px 6px var(--light-highlight);
+        }
+        
+        .add-device-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 18px;
+            background: inherit;
+            color: var(--success-green);
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 6px 6px 12px var(--dark-shadow), -6px -6px 12px var(--light-highlight);
+            margin-bottom: 20px;
+        }
+        
+        .pairing-guide {
+            background: inherit;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: inset 4px 4px 8px var(--dark-shadow), inset -4px -4px 8px var(--light-highlight);
+            margin-bottom: 80px;
+        }
+        
+        .guide-title {
+            color: var(--text-pure-white);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .guide-step {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .step-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            color: var(--prussian-blue);
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            color: var(--text-subtle-gray);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .step-content strong {
+            color: var(--text-pure-white);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <button class="back-btn" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 style="color: var(--text-pure-white); font-size: 18px;">
+                <i class="fas fa-bluetooth" style="color: var(--accent-cyan);"></i> Bluetooth Devices
+            </h2>
+            <div style="width: 40px;"></div>
+        </div>
+        
+        <!-- Add Device Button -->
+        <button class="add-device-btn" onclick="showAddDeviceModal()">
+            <i class="fas fa-plus-circle"></i> Register New Device
+        </button>
+        
+        <!-- Device List -->
+        <div class="device-list" id="deviceList">
+            <!-- Devices will be loaded here via JavaScript -->
+            <div style="text-align: center; padding: 40px; color: var(--text-subtle-gray);">
+                <i class="fas fa-spinner fa-spin"></i> Loading devices...
+            </div>
+        </div>
+        
+        <!-- Pairing Guide -->
+        <div class="pairing-guide">
+            <div class="guide-title">
+                <i class="fas fa-info-circle" style="color: var(--accent-cyan);"></i>
+                How to Pair a Pulse Oximeter
+            </div>
+            <div class="guide-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <strong>Turn on Bluetooth</strong> on your Android phone
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <strong>Power on</strong> your pulse oximeter device
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <strong>Open BT/TCP Bridge</strong> app and scan for devices
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <strong>Copy the MAC address</strong> (e.g., AA:BB:CC:DD:EE:FF)
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <strong>Register the device</strong> using the MAC address above
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/alerts" class="nav-item">
+                <i class="fas fa-bell"></i>
+                <span>Alerts</span>
+            </a>
+            <a href="/devices" class="nav-item active">
+                <i class="fas fa-bluetooth"></i>
+                <span>Devices</span>
+            </a>
+            <a href="/reports" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+        
+        <div style="height: 80px;"></div>
+    </div>
+    
+    <!-- Add Device Modal -->
+    <div id="addDeviceModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-title">
+                <i class="fas fa-bluetooth" style="color: var(--accent-cyan);"></i>
+                Register New Device
+            </div>
+            
+            <div class="input-wrapper">
+                <i class="fas fa-tag input-icon"></i>
+                <input type="text" id="deviceName" placeholder="Device Name (e.g., Pulse Oximeter 1)" class="neu-input">
+            </div>
+            
+            <div class="input-wrapper">
+                <i class="fas fa-microchip input-icon"></i>
+                <select id="deviceType" class="neu-input" style="padding-left: 45px;">
+                    <option value="pulse_oximeter">Pulse Oximeter</option>
+                    <option value="thermometer">Thermometer</option>
+                    <option value="bp_monitor">Blood Pressure Monitor</option>
+                </select>
+            </div>
+            
+            <div class="input-wrapper">
+                <i class="fas fa-fingerprint input-icon"></i>
+                <input type="text" id="deviceMac" placeholder="MAC Address (AA:BB:CC:DD:EE:FF)" class="neu-input">
+            </div>
+            
+            <div class="modal-actions">
+                <button class="device-btn" onclick="hideAddDeviceModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="device-btn" onclick="registerDevice()" style="color: var(--success-green);">
+                    <i class="fas fa-check"></i> Register
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <script>
+        // Load devices on page load
+        document.addEventListener('DOMContentLoaded', loadDevices);
+        
+        async function loadDevices() {
+            try {
+                const response = await fetch('/api/devices');
+                const devices = await response.json();
+                renderDevices(devices);
+            } catch (err) {
+                console.error('Failed to load devices:', err);
+            }
+        }
+        
+        function renderDevices(devices) {
+            const container = document.getElementById('deviceList');
+            
+            if (devices.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-subtle-gray);">
+                        <i class="fas fa-bluetooth-b" style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>No devices registered yet</p>
+                        <p style="font-size: 12px; margin-top: 8px;">Click "Register New Device" to add one</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = devices.map(device => `
+                <div class="device-card">
+                    <div class="device-header">
+                        <div class="device-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="device-info">
+                            <div class="device-name">${device.device_name}</div>
+                            <div class="device-mac">${device.mac_address}</div>
+                        </div>
+                        <span class="device-status ${device.is_active ? 'active' : 'inactive'}">
+                            <i class="fas fa-circle"></i> ${device.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                    
+                    <div class="device-details">
+                        <div class="device-stat">
+                            <i class="fas fa-microchip"></i>
+                            <div class="value">${device.device_type || 'Pulse Oximeter'}</div>
+                            <div class="label">Type</div>
+                        </div>
+                        <div class="device-stat">
+                            <i class="fas fa-battery-three-quarters"></i>
+                            <div class="value">${device.battery_level || '--'}%</div>
+                            <div class="label">Battery</div>
+                        </div>
+                        <div class="device-stat">
+                            <i class="far fa-clock"></i>
+                            <div class="value">${device.last_seen ? formatTime(device.last_seen) : 'Never'}</div>
+                            <div class="label">Last Seen</div>
+                        </div>
+                    </div>
+                    
+                    <div class="device-actions">
+                        <button class="device-btn" onclick="copyMAC('${device.mac_address}')">
+                            <i class="fas fa-copy"></i> Copy MAC
+                        </button>
+                        <button class="device-btn" onclick="testConnection('${device.id}')">
+                            <i class="fas fa-sync-alt"></i> Test
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function copyMAC(mac) {
+            navigator.clipboard?.writeText(mac) || prompt('Copy this MAC address:', mac);
+            showToast('MAC address copied!', 'success');
+        }
+        
+        async function testConnection(deviceId) {
+            try {
+                await fetch(`/api/devices/${deviceId}/seen`, { method: 'POST' });
+                showToast('Device connection tested!', 'success');
+                loadDevices();
+            } catch (err) {
+                showToast('Connection failed', 'error');
+            }
+        }
+        
+        function formatTime(timestamp) {
+            if (!timestamp) return 'Never';
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--success-green)' : 'var(--danger-red)'};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 30px;
+                font-size: 14px;
+                z-index: 10000;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
